@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F172A"><meta name="description" content="夜のSNSダラダラ見を、勉強と睡眠の時間に取り戻す受験生向けWebアプリ。タイマー・ライフ請求書・レポート。"><meta property="og:title" content="Reclaim"><meta property="og:description" content="夜のSNSダラダラ見を、勉強と睡眠の時間に取り戻す。"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M38 12a20 20 0 1 0 14 34A16 16 0 0 1 38 12z' fill='%23c9784a'/%3E%3C/svg%3E"></head><body>
+<title>Reclaim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;800&family=Space+Grotesk:wght@300;500;700&display=swap">
+<style>
+/* Layout: SNS-style two-column front (invoice | alliance), then a stimulus-free full-screen bridge and desk clock. */
+:root{
+  --bg:#0F172A; --card:#121212; --card2:#171c28; --line:rgba(255,255,255,.10);
+  --fg:#c9cfd9; --mute:rgba(201,207,217,.6); --faint:rgba(201,207,217,.4);
+  --grad:linear-gradient(45deg,#c9784a 0%,#b5527f 50%,#7a55a3 100%);
+  --study:linear-gradient(45deg,#4fae91,#3f9680);
+  --sleep:linear-gradient(45deg,#6a70bd,#8e82c6);
+  --idle:linear-gradient(45deg,#3f4756,#525c6e);
+  --paper:#bdb9ac; --ink:#26251f;
+  --calm-bg:#15171a; --desk-bg:#101214; --sage:#8aa08d; --mist:#7f9fb5;
+  --font:'Noto Sans JP',-apple-system,'Hiragino Sans',system-ui,sans-serif;
+  --num:'Space Grotesk','Noto Sans JP',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ic{flex:none;vertical-align:middle}
+.wrap{max-width:1152px;margin:0 auto}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-block:12px 4px}
+.tab,.warmbtn{white-space:nowrap}
+@media(max-width:480px){.tab{padding:0 14px}.warmbtn{padding:0 12px}}
+.logo{font-family:var(--num);font-weight:700;font-size:26px;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.06);border-radius:999px;padding:4px}
+.tab{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:var(--mute);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.tab.on{background:#cdd4df;color:#0F172A}
+
+.stories{display:flex;gap:16px;overflow-x:auto;padding:6px 20px 12px;margin-inline:-16px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 76px;text-align:center;background:none;border:0;padding:0}
+.story .nm{font-size:11px;color:rgba(241,245,249,.75);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{position:relative;text-align:center}
+.av.hb{padding-top:36px}
+.bubble{position:absolute;top:0;left:50%;transform:translateX(-50%);max-width:112px;z-index:2}
+.bubble .t{display:block;background:#262c3a;border:1px solid var(--line);border-radius:16px;padding:4px 10px;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.bubble.ghost .t{background:var(--card2);color:var(--faint)}
+.bubble i{position:absolute;left:50%;bottom:-4px;width:8px;height:8px;border-radius:50%;background:#262c3a;transform:translateX(-50%)}
+.bubble.ghost i{background:var(--card2)}
+.avr{border-radius:50%;padding:3px;margin:0 auto}
+.avr.live{}
+.avi{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;color:#e1e5ec}
+.add-friend{width:60px;height:60px;border-radius:50%;border:2px dashed rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:var(--faint);margin:0 auto}
+
+.main{display:grid;gap:20px;padding-block:16px 56px}
+@media(min-width:1024px){.main{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.side{position:sticky;top:16px}}
+.col{display:grid;gap:16px;min-width:0}
+.flow{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;font-size:12px;color:var(--mute)}
+.flow span{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.05);white-space:nowrap}
+.flow span.on{background:rgba(255,255,255,.1);color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.big{font-family:var(--num);font-weight:700;font-size:64px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:#2a3142;outline:none;margin:22px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:#cdd4df;box-shadow:0 0 0 5px rgba(201,120,74,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border:0;border-radius:50%;background:#cdd4df;box-shadow:0 0 0 5px rgba(201,120,74,.4);cursor:pointer}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.q{min-height:56px;border-radius:16px;border:0;background:rgba(255,255,255,.06);color:rgba(241,245,249,.75);font-size:15px;font-weight:700}
+.q.on{background:var(--grad);color:#eef0f4}
+.q:active,.btn:active,.stampbtn:active{transform:scale(.97)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.tile{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.05);border-radius:16px;padding:16px;min-width:0}
+.tile .l{font-size:12px;color:var(--faint)}
+.tile .v{font-family:var(--num);font-weight:700;font-size:26px;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:14px;color:var(--mute);margin-left:4px;font-family:var(--font);font-weight:500}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.1);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .2s}
+
+.rwrap{padding:0 8px}
+.receipt{background:var(--paper);color:var(--ink);font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Noto Sans JP',monospace;padding:24px 24px 36px;box-shadow:0 20px 40px rgba(0,0,0,.5);transform:rotate(-.4deg)}
+.receipt .hd{text-align:center}
+.receipt .ttl{font-size:18px;font-weight:700;letter-spacing:.25em}
+.receipt .sm{font-size:11px;opacity:.6;margin-top:2px}
+.receipt .dash{border-top:2px dashed rgba(43,42,38,.4);margin:12px 0}
+.receipt .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:7px 0}
+.receipt .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.receipt .tot{display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:700}
+.barcode{display:flex;gap:3px;height:36px;margin-top:16px;opacity:.7}
+.barcode i{background:var(--ink);display:block}
+
+.btn{min-height:60px;border:0;border-radius:18px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:transform .1s}
+.btn.grad{background:var(--grad);color:#eef0f4;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.btn.sub{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn.on-sleep{background:var(--sleep);border-color:transparent}
+.btn.on-study{background:var(--study);border-color:transparent;color:#04251a}
+.btn.xl{min-height:68px;font-size:19px}
+
+.ah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.ah h2{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.sync{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--faint)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 12px}
+.note{font-size:12px;color:var(--faint);margin:10px 0 0}
+.note.warn{color:#fbbf24}
+.err{font-size:13px;color:#f472b6;margin:0}
+.field{width:100%;min-height:56px;border-radius:16px;background:var(--bg);border:1px solid var(--line);padding:0 16px;font:inherit;font-size:18px;color:var(--fg);margin-bottom:12px}
+.field.code{text-align:center;letter-spacing:.5em;font-size:24px;font-family:var(--num)}
+.field:focus{border-color:#dd2a7b}
+.stack{display:grid;gap:12px}
+.mini{background:none;border:0;color:var(--faint);min-height:44px;font-size:13px;text-decoration:underline}
+.leave{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;background:none;border:0;color:var(--faint);font-size:13px}
+.members{display:grid;gap:12px;margin-top:20px}
+.member{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.05);border-radius:18px;padding:14px}
+.mrow{display:flex;align-items:center;gap:12px}
+.mrow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .st{font-size:13px;color:var(--mute)}
+.mrow>div:last-child{min-width:0}
+.stamps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stampbtn{min-height:48px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.1);font-size:14px;font-weight:500;transition:transform .1s}
+.empty{font-size:13px;color:var(--faint);text-align:center;margin:4px 0 0}
+.demo{margin-top:16px;min-height:52px;width:100%;border:1px dashed rgba(255,255,255,.2);border-radius:16px;background:none;color:var(--mute);font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* report */
+.rep{max-width:672px;margin:0 auto;display:grid;gap:16px}
+.rep-h{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800}
+.num5{font-family:var(--num);font-weight:700;font-size:52px;line-height:1.1;font-variant-numeric:tabular-nums}
+.split{display:flex;gap:12px;margin-top:16px}
+.split div{flex:1;background:rgba(0,0,0,.4);border-radius:16px;padding:12px}
+.split small{display:block;font-size:12px;color:var(--faint)}
+.split b{font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.num4{font-family:var(--num);font-weight:700;font-size:38px;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.num4 small{font-size:15px;color:var(--mute);margin-left:4px;font-family:var(--font);font-weight:500}
+.chart{display:flex;align-items:flex-end;gap:8px;height:176px;margin-top:16px}
+.col7{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.col7 .n{font-size:10px;color:var(--faint);margin-bottom:4px;font-variant-numeric:tabular-nums;min-height:14px}
+.col7 .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:8px 8px 0 0;overflow:hidden;background:rgba(255,255,255,.05)}
+.col7 .d{font-size:12px;margin-top:8px;color:var(--faint)}
+.col7 .d.today{color:var(--fg);font-weight:700}
+.legend{display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.praise{border-radius:24px;padding:1.5px;background:var(--grad)}
+.praise div{background:var(--card);border-radius:22.5px;padding:20px;display:flex;gap:12px;font-size:16px}
+.praise svg{color:#d9c76a}
+
+/* stamp + toast */
+.stamp-layer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.stamp-box{padding:20px 32px;border:6px double #d98a8a;color:#d98a8a;text-align:center;font-weight:800;border-radius:12px;transform:rotate(-10deg);animation:stampIn .55s cubic-bezier(.2,.8,.3,1) both}
+.stamp-box .a{font-size:38px;letter-spacing:.2em}
+.stamp-box .b{font-size:12px;letter-spacing:.4em;margin-top:4px;opacity:.8}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:80;background:#262c3a;border:1px solid var(--line);border-radius:999px;padding:12px 20px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:toastIn .3s ease both;max-width:calc(100vw - 32px)}
+
+/* calm screens: no gradients, no icons beyond the essentials */
+.calm{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--calm-bg);color:#bcc3bf;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) max(24px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(24px,env(safe-area-inset-right,0px));
+  animation:calmIn .9s ease both}
+.calm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dots{display:flex;align-items:center;gap:8px}
+.dots i{display:block;height:8px;width:8px;border-radius:999px;background:rgba(255,255,255,.15);transition:all .4s}
+.dots i.on{width:32px;background:var(--sage)}
+.dots span{margin-left:8px;font-size:14px;color:rgba(255,255,255,.4)}
+.quiet{min-height:48px;padding:0 16px;background:none;border:0;color:rgba(255,255,255,.4);font-size:14px}
+.calm-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.calm-main>div{animation:calmIn .9s ease both;width:100%;display:flex;flex-direction:column;align-items:center}
+.lead{color:rgba(255,255,255,.5);font-size:18px;margin:0 0 40px}
+.ringwrap{position:relative;width:min(320px,78vw);height:min(320px,78vw)}
+.ring0{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(157,180,160,.15)}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(157,180,160,.5);background:radial-gradient(circle at 50% 40%,rgba(157,180,160,.38),rgba(143,180,204,.14));transform:scale(.7)}
+.ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.count{font-family:var(--num);font-weight:300;font-size:76px;line-height:1;font-variant-numeric:tabular-nums}
+.bword{margin-top:8px;font-size:24px;letter-spacing:.3em;color:var(--sage)}
+.small-note{margin-top:40px;font-size:14px;color:rgba(255,255,255,.3)}
+.calm h2{font-weight:300;margin:0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:560px}
+.pickbtn{min-height:170px;border-radius:28px;background:#22262b;border:1px solid #2f353b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:24px}
+.pickbtn:active{background:#2a3036}
+.act-lead{letter-spacing:.3em;font-size:14px;color:rgba(255,255,255,.4);margin:0 0 20px}
+.act-text{font-size:clamp(28px,5vw,40px);line-height:1.7;margin-bottom:48px!important}
+.sage{color:var(--sage)}.mist{color:var(--mist)}
+.done{width:100%;max-width:560px;min-height:72px;border:0;border-radius:18px;background:var(--sage);color:#12161a;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+.done:active{opacity:.8}
+
+.desk{background:var(--desk-bg);align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none;--tone:157,180,160}
+.desk.sleep{--tone:143,180,204}
+.dr{position:absolute;border-radius:50%;border:1px solid rgba(var(--tone),.3);animation:calmPulse 10s ease-in-out infinite}
+.dr:nth-child(1){width:42vmin;height:42vmin}
+.dr:nth-child(2){width:60vmin;height:60vmin;border-color:rgba(var(--tone),.22);animation-delay:1.6s}
+.dr:nth-child(3){width:78vmin;height:78vmin;border-color:rgba(var(--tone),.14);animation-delay:3.2s}
+.desk-label{position:absolute;top:calc(env(safe-area-inset-top,0px) + 40px);left:0;right:0;text-align:center;padding:0 24px;font-size:19px;letter-spacing:.06em;color:rgba(var(--tone),.75)}
+.desk.sleep .desk-label{color:rgba(var(--tone),.55)}
+.clock{position:relative;font-family:var(--num);font-weight:300;font-size:min(24vw,34vh);line-height:1;letter-spacing:.02em;color:rgba(200,208,203,.68);font-variant-numeric:tabular-nums}
+.desk.sleep .clock{color:rgba(170,180,190,.36)}
+.clock span{opacity:.5}
+.desk-note{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);left:0;right:0;text-align:center;font-size:14px;color:rgba(255,255,255,.25)}
+.desk-exit{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);min-height:52px;padding:0 28px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:none;color:rgba(255,255,255,.3);font-size:14px;white-space:nowrap}
+
+@keyframes stampIn{0%{opacity:0;transform:scale(2.8) rotate(-20deg)}55%{opacity:1;transform:scale(.9) rotate(-10deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
+@keyframes calmIn{from{opacity:0}to{opacity:1}}
+@keyframes calmPulse{0%,100%{transform:scale(.92);opacity:.35}50%{transform:scale(1.08);opacity:.8}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+.sl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12px;color:var(--faint)}
+.sl b{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
+.rank{margin-top:20px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.05);border-radius:18px;padding:14px}
+.rank h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:6px}
+.rk{display:grid;grid-template-columns:22px minmax(0,72px) 1fr auto;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.rk .no{font-family:var(--num);color:var(--faint);text-align:center}
+.rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .tr{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.rk .tr i{display:block;height:100%;border-radius:999px;background:var(--study)}
+.rk b{font-variant-numeric:tabular-nums;font-size:12px}
+.rk.me .nm{color:#8fc9b4;font-weight:700}
+.qt{min-height:64px;border-radius:16px;border:0;background:rgba(79,174,145,.16);color:#8fc9b4;font-size:18px;font-weight:700}
+.qt small{font-size:12px;font-weight:500;margin-left:2px}
+.qt:active{transform:scale(.97)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font-size:13px;font-weight:700}
+.chip.on{background:rgba(79,174,145,.2);border-color:rgba(79,174,145,.5);color:#8fc9b4}
+.goal{margin-top:16px}
+.goal .gh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;font-size:13px;color:var(--mute)}
+.goal .gh b{color:var(--fg);font-variant-numeric:tabular-nums}
+.goal .gb{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.goal .gb i{display:block;height:100%;border-radius:999px;background:var(--study);transition:width .3s}
+.gbtn{min-height:36px;min-width:48px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-size:13px;margin-left:4px}
+.badges{display:flex;gap:14px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.badges::-webkit-scrollbar{display:none}
+.bd{flex:0 0 72px;text-align:center;font-size:10px;color:var(--faint)}
+.bd .c{width:64px;height:64px;border-radius:50%;padding:2.5px;margin:0 auto 6px;background:#2a3142}
+.bd.on .c{background:var(--grad)}
+.bd .c div{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:26px}
+.bd:not(.on) .c div{filter:grayscale(1);opacity:.35}
+.bd.on{color:var(--fg)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px auto 0;max-width:420px}
+#viewReport.main{display:block}
+.sharewrap a{text-decoration:none}
+.heat i{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.06);display:block}
+.heat .dl{aspect-ratio:auto;background:none;font-size:10px;color:var(--faint);text-align:center;font-style:normal}
+.subj{display:grid;gap:10px;margin-top:14px}
+.sj{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;font-size:13px}
+.sj .tr{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.sj .tr i{display:block;height:100%;background:var(--study);border-radius:999px}
+.sj b{font-variant-numeric:tabular-nums;font-size:12px}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bal div{background:rgba(0,0,0,.4);border-radius:16px;padding:14px;min-width:0}
+.bal small{display:block;font-size:12px;color:var(--faint)}
+.bal b{font-family:var(--num);font-size:26px;font-variant-numeric:tabular-nums}
+.codebox{width:100%;min-height:72px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--fg);font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:none;word-break:break-all}
+.btn.sm{min-height:52px;font-size:15px}
+.xbtn{background:none;border:0;color:var(--faint);min-height:44px;padding:0 10px;font-size:12px;text-decoration:underline}
+.sharewrap{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.qrc{width:min(78vw,60vh,340px);height:auto;border-radius:12px;image-rendering:pixelated}
+.sharewrap img{max-height:68vh;max-width:100%;border-radius:12px}
+.sharewrap .btn{max-width:360px}
+.manual{margin-top:16px}
+.manual summary{min-height:44px;display:flex;align-items:center;color:var(--mute);font-size:13px;cursor:pointer}
+.invite-note{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(79,174,145,.14);color:#8fc9b4;font-size:13px}
+.fxbody{position:relative;z-index:1;width:100%;max-width:960px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;max-height:calc(100% - 96px);overflow-y:auto;overflow-x:hidden;padding:4px}
+.fxpick{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:480px}
+.pickbtn.tm{min-height:120px;flex-direction:row;align-items:baseline;justify-content:center;gap:4px;padding-top:36px}
+.pickbtn.tm b{font-family:var(--num);font-weight:300;font-size:52px;line-height:1}
+.pickbtn.tm span{font-size:18px;color:rgba(255,255,255,.5)}
+.fxnote{max-width:480px;margin:0;font-size:15px;line-height:1.8;color:rgba(255,255,255,.5)}
+.fxbig{font-family:var(--num);font-weight:300;font-size:60px;line-height:1.1;color:var(--sage)}
+.fxbar{width:100%;max-width:360px;height:4px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.fxbar i{display:block;height:100%;width:0;background:var(--sage);transition:width .25s linear}
+.fxquit{min-height:52px;padding:0 28px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:none;color:rgba(255,255,255,.4);font-size:14px}
+#focus .clock{font-size:min(20vw,30vh)}
+#focus .done{max-width:480px}
+.warm{position:fixed;inset:0;z-index:95;pointer-events:none;background:rgba(255,170,80,.13);mix-blend-mode:multiply}
+.warmbtn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.warmbtn.on{color:#d9a46b;border-color:rgba(217,164,107,.45)}
+.top .r{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+@media(prefers-reduced-motion:reduce){.avr.live,.dr,.stamp-box{animation:none}}
+</style>
+
+<div id="front">
+  <div class="wrap">
+    <header class="top">
+      <div class="logo">Reclaim</div>
+      <div class="r"><button class="warmbtn on" id="warmBtn" data-act="warm" aria-label="目に優しい暖色フィルター"></button><nav class="tabs" aria-label="表示切り替え">
+        <button class="tab on" data-act="tab" data-v="home" id="tabHome"></button>
+        <button class="tab" data-act="tab" data-v="report" id="tabReport"></button>
+      </nav></div>
+    </header>
+    <div class="stories" id="stories" aria-label="同盟メンバー"></div>
+
+    <div id="viewHome" class="main">
+      <section class="col">
+        <div id="quickStart" class="card"></div>
+        <div class="flow" id="flow"></div>
+        <div id="invoice" class="col"></div>
+      </section>
+      <aside class="side" id="alliance"></aside>
+    </div>
+    <div id="viewReport" class="main" hidden></div>
+  </div>
+</div>
+
+<div id="bridge" class="calm" hidden>
+  <div class="calm-top">
+    <div class="dots"><i></i><i></i><i></i><span id="stepLabel">1. 深呼吸</span></div>
+    <button class="quiet" data-act="bridgeClose">やめる</button>
+  </div>
+  <div class="calm-main">
+    <div id="bBreath">
+      <p class="lead">10秒だけ、ゆっくり呼吸しよう</p>
+      <div class="ringwrap">
+        <div class="ring0"></div><div class="ring" id="ring"></div>
+        <div class="ringtxt"><div class="count" id="count">10</div><div class="bword" id="bword">吸う</div></div>
+      </div>
+      <p class="small-note">4秒吸う ／ 2秒止める ／ 4秒吐く</p>
+    </div>
+    <div id="bChoose" hidden>
+      <h2 style="font-size:30px;margin-bottom:12px">いまから、どちらにする？</h2>
+      <p class="lead" style="font-size:16px;margin-bottom:40px;color:rgba(255,255,255,.4)">選んだら、小さな行動をひとつだけ。</p>
+      <div class="pick">
+        <button class="pickbtn" data-act="pick" data-v="study"><span class="sage" id="icStudy"></span>勉強する</button>
+        <button class="pickbtn" data-act="pick" data-v="sleep"><span class="mist" id="icSleep"></span>寝る</button>
+      </div>
+    </div>
+    <div id="bAction" hidden>
+      <p class="act-lead">たったひとつだけ</p>
+      <h2 class="act-text" id="actText"></h2>
+      <button class="done" data-act="bridgeDone" id="doneBtn"></button>
+      <button class="quiet" data-act="bridgeBack" style="margin-top:12px">選びなおす</button>
+    </div>
+  </div>
+</div>
+
+<div id="desk" class="calm desk" hidden>
+  <div class="dr"></div><div class="dr"></div><div class="dr"></div>
+  <div class="desk-label" id="deskLabel"></div>
+  <div class="clock" id="clock">00<span>:</span>00</div>
+  <div class="desk-note" id="deskNote"></div>
+  <button class="desk-exit" id="deskExit" data-act="deskExit">終了する</button>
+</div>
+
+<div id="focus" class="calm desk" hidden>
+  <div class="dr"></div><div class="dr"></div><div class="dr"></div>
+  <div class="desk-label" id="fxLabel"></div>
+  <div class="fxbody" id="fxBody"></div>
+</div>
+
+<div id="stampLayer" class="stamp-layer" hidden><div class="stamp-box"><div class="a">受諾済み</div><div class="b">ACCEPTED</div></div></div>
+<div id="warm" class="warm"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var z2 = function (n) { return String(n).padStart(2, '0'); };
+  var todayKey = function (d) { d = d || new Date(); return d.getFullYear() + '-' + z2(d.getMonth() + 1) + '-' + z2(d.getDate()); };
+  var fmtMin = function (m) { return m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60 ? (m % 60) + '分' : '') : m + '分'; };
+  var wordsOf = function (m) { return Math.round(m * 0.8); };
+  var probsOf = function (m) { return Math.floor(m / 15); };
+  var hue = function (s) { var h = 0; s = s || ''; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+
+  /* ---------- icons (lucide paths) ---------- */
+  var ICONS = {
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    userplus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+    receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+    wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    hdd: '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'
+  };
+  var ic = function (n, s) { s = s || 18; return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; };
+
+  /* ---------- constants ---------- */
+  var STATUS = {
+    idle: { note: '', label: 'オンライン', ring: 'var(--idle)' },
+    sleep: { note: 'いまから寝る💤', label: 'おやすみ中', ring: 'var(--sleep)' },
+    study: { note: '今から勉強する✍️', label: '勉強中', ring: 'var(--study)' }
+  };
+  var STAMPS = ['おやすみ💤', '一緒に頑張ろ🔥', 'ナイス切り替え👍'];
+  var DEMOS = [{ id: 'demo1', name: 'ひなた', status: 'study', tStudy: 90, wStudy: 420, streak: 5 }, { id: 'demo2', name: 'れん', status: 'sleep', tStudy: 0, wStudy: 150, streak: 2 }, { id: 'demo3', name: 'みお', status: 'idle', tStudy: 30, wStudy: 240, streak: 1 }];
+
+  /* ---------- state ---------- */
+  var S = {
+    tab: 'home', phase: 'home', minutes: 30, profile: null, joined: null, members: [], myStatus: 'idle',
+    log: { days: {} }, synced: false, canWrite: null, writeErr: null, subErr: null, err: '',
+    draft: { name: '', code: '' }, mode: null
+  };
+  var DB = null, UID = null, ROOM = null, joinedAt = Date.now();
+
+  /* ---------- local storage helpers (per-viewer cache + offline fallback) ---------- */
+  var memStore = {};
+  function lsGet(k) { try { var v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return k in memStore ? memStore[k] : null; }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} memStore[k] = v; }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} delete memStore[k]; }
+  function lsKeys(p) {
+    var o = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(p) === 0) o[k] = 1; } } catch (e) {}
+    Object.keys(memStore).forEach(function (k) { if (k.indexOf(p) === 0) o[k] = 1; });
+    return Object.keys(o);
+  }
+  function jget(k) { try { var v = lsGet(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  /* ---------- capabilities ---------- */
+  async function initCaps() {
+    try {
+      if (window.claude && window.claude.use) {
+        DB = await window.claude.use('db');
+        try { ROOM = await window.claude.use('room'); } catch (e) { ROOM = null; }
+        var u = await window.claude.use('user');
+        if (u) {
+          try { UID = await u.id(); } catch (e) {}
+          try { var cw = await u.can('data.write'); S.canWrite = cw === null || cw === undefined ? null : !!cw; } catch (e) {}
+        }
+      }
+    } catch (e) { DB = null; }
+  }
+
+  /* ---------- personal data: private db doc when available, localStorage otherwise ---------- */
+  var saveChain = Promise.resolve();
+  function savePersonal() {
+    var data = { profile: S.profile, room: S.joined, log: S.log };
+    lsSet('rc:personal', JSON.stringify(data));
+    if (DB && UID) {
+      saveChain = saveChain.then(function () { return DB.doc('data/users/' + UID + '/profile').set(data); }).catch(function () {});
+    }
+  }
+  async function loadPersonal() {
+    var d = null;
+    if (DB && UID) {
+      try { var s = await DB.doc('data/users/' + UID + '/profile').get(); if (s.exists) d = s.data(); } catch (e) {}
+    }
+    return d || jget('rc:personal') || {};
+  }
+
+  /* ---------- shared room data ---------- */
+  var dbShared = {
+    subMembers: function (code, cb, err) { return DB.collection('rooms/' + code + '/members').onSnapshot(function (s) { cb(s.docs.map(function (d) { return d.data(); }), s.metadata.fromCache); }, err); },
+    subStamps: function (code, me, cb, err) { return DB.collection('rooms/' + code + '/stamps').where('to', '==', me).onSnapshot(function (s) { cb(s.docs.map(function (d) { return d.data(); })); }, err); },
+    putMember: function (code, r) { return DB.doc('rooms/' + code + '/members/' + r.id).set(r); },
+    delMember: function (code, id) { return DB.doc('rooms/' + code + '/members/' + id).delete(); },
+    putStamp: function (code, to, r) { return DB.doc('rooms/' + code + '/stamps/' + to + '_' + r.from).set(r); }
+  };
+  function localPoll(prefix, filter, cb) {
+    var last = '';
+    function tick() {
+      var arr = lsKeys(prefix).map(jget).filter(function (x) { return x && (!filter || filter(x)); });
+      var sig = JSON.stringify(arr);
+      if (sig !== last) { last = sig; cb(arr, false); }
+    }
+    tick();
+    var iv = setInterval(tick, 1500);
+    return function () { clearInterval(iv); };
+  }
+  var localShared = {
+    subMembers: function (code, cb) { return localPoll('rc:s:rooms/' + code + '/members/', null, cb); },
+    subStamps: function (code, me, cb) { return localPoll('rc:s:rooms/' + code + '/stamps/', function (x) { return x.to === me; }, cb); },
+    putMember: async function (code, r) { lsSet('rc:s:rooms/' + code + '/members/' + r.id, JSON.stringify(r)); },
+    delMember: async function (code, id) { lsDel('rc:s:rooms/' + code + '/members/' + id); },
+    putStamp: async function (code, to, r) { lsSet('rc:s:rooms/' + code + '/stamps/' + to + '_' + r.from, JSON.stringify(r)); }
+  };
+  var shared = function () { return DB ? dbShared : localShared; };
+  async function safe(fn) {
+    try { await fn(); if (S.writeErr) { S.writeErr = null; paintAlliance(); } }
+    catch (e) { var c = (e && e.code) || 'error'; if (S.writeErr !== c) { S.writeErr = c; paintAlliance(); } }
+  }
+
+  var unsubs = [];
+  function stopRoom() { unsubs.forEach(function (u) { try { u && u(); } catch (e) {} }); unsubs = []; S.synced = false; S.subErr = null; stopLive(); }
+  function onSubErr(e) { S.subErr = (e && e.code) || 'error'; paintAlliance(); }
+  function startRoom() {
+    stopRoom();
+    joinedAt = Date.now();
+    var sh = shared();
+    unsubs.push(sh.subMembers(S.joined, onMembers, onSubErr));
+    unsubs.push(sh.subStamps(S.joined, S.profile.id, onStamps, onSubErr));
+    startLive();
+  }
+  function streakOf(days) {
+    var n = 0, c = new Date(), has = function (d) { var r = days[todayKey(d)]; return !!(r && r.min > 0); };
+    if (!has(c)) c.setDate(c.getDate() - 1);
+    while (has(c)) { n++; c.setDate(c.getDate() - 1); }
+    return n;
+  }
+  function myStats() {
+    var days = S.log.days || {}, t = days[todayKey()] || {}, w = 0;
+    for (var i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() - i); w += (days[todayKey(d)] || {}).studyMin || 0; }
+    return { tStudy: t.studyMin || 0, wStudy: w, streak: streakOf(days) };
+  }
+  function statOf(m, isMe) {
+    if (isMe) return myStats();
+    return { tStudy: m.day === todayKey() ? (m.tStudy || 0) : 0, wStudy: m.wStudy || 0, streak: m.streak || 0 };
+  }
+  function statLine(m, isMe) {
+    var x = statOf(m, isMe);
+    var when = m.cf && m.at && !m.demo ? '<span>' + (new Date(m.at).getMonth() + 1) + '/' + new Date(m.at).getDate() + '時点</span>' : '';
+    return '<div class="sl"><span>今日の勉強 <b>' + fmtMin(x.tStudy) + '</b></span><span>今週 <b>' + fmtMin(x.wStudy) + '</b></span><span>連続 <b>' + x.streak + '日</b></span>' + when + '</div>';
+  }
+  function rankHtml() {
+    if (S.members.length < 2) return '';
+    var arr = S.members.map(function (m) {
+      var me = !!(S.profile && m.id === S.profile.id);
+      return { name: m.name, me: me, w: statOf(m, me).wStudy };
+    }).sort(function (a, b) { return b.w - a.w; });
+    var mx = Math.max.apply(null, [1].concat(arr.map(function (a) { return a.w; })));
+    return '<div class="rank"><h3>' + ic('trophy', 16) + '今週の勉強時間</h3>' + arr.map(function (a, i) {
+      return '<div class="rk' + (a.me ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm">' + esc(a.name) + '</span><div class="tr"><i style="width:' + (a.w / mx * 100) + '%"></i></div><b>' + fmtMin(a.w) + '</b></div>';
+    }).join('') + '<p class="note" style="margin-top:8px">タイマーで計った勉強時間の合計です。</p></div>';
+  }
+  function selfRec() {
+    var x = myStats();
+    return { id: S.profile.id, name: S.profile.name, status: S.myStatus, note: STATUS[S.myStatus].note, ts: Date.now(), day: todayKey(), tStudy: x.tStudy, wStudy: x.wStudy, streak: x.streak };
+  }
+  function pushSelf() { if (!S.joined || !S.profile) return; pushPresence(); var r = selfRec(); return safe(function () { return shared().putMember(S.joined, r); }); }
+
+  function onMembers(arr, fromCache) {
+    if (!S.joined || !S.profile) return;
+    var now = Date.now(), me = S.profile.id;
+    var list = arr.filter(function (m) { return m && m.id && (m.id === me || now - (m.ts || 0) < 864e5); });
+    list.sort(function (a, b) { return a.id === me ? -1 : b.id === me ? 1 : (b.ts || 0) - (a.ts || 0); });
+    S.dbMembers = list; S.members = composeMembers();
+    if (!S.synced && !fromCache) {
+      S.synced = true;
+      var mine = list.filter(function (m) { return m.id === me; })[0];
+      if (mine && mine.status && STATUS[mine.status]) {
+        S.myStatus = mine.status;
+        var ms = myStats();
+        if (mine.day !== todayKey() || mine.wStudy !== ms.wStudy || mine.tStudy !== ms.tStudy || mine.streak !== ms.streak) pushSelf();
+      } else pushSelf();
+    }
+    S.subErr = null;
+    paintStories(); paintAlliance();
+  }
+  /* ---------- live presence: works for view-only guests and other Claude accounts ---------- */
+  var unPeers = null, peerList = [];
+  function num(x) { x = Number(x); return isFinite(x) && x > 0 ? Math.min(x, 100000) : 0; }
+  function liveMembers() {
+    if (!S.joined) return [];
+    return peerList.filter(function (p) { return !p.isMe && p.presence && p.presence.room === S.joined && p.presence.pid; }).map(function (p) {
+      var x = p.presence, st = STATUS[x.status] ? x.status : 'idle';
+      return { id: String(x.pid).slice(0, 40), name: String(x.name || '?').slice(0, 8), status: st, note: STATUS[st].note, day: String(x.day || ''), tStudy: num(x.tStudy), wStudy: num(x.wStudy), streak: num(x.streak), ts: p.updatedAt || Date.now(), live: true };
+    });
+  }
+  function composeMembers() {
+    if (!S.profile) return S.dbMembers || [];
+    var me = S.profile.id, map = {};
+    (S.dbMembers || []).forEach(function (m) { map[m.id] = m; });
+    liveMembers().forEach(function (m) { map[m.id] = Object.assign({}, map[m.id] || {}, m); });
+    map[me] = Object.assign({}, map[me] || {}, selfRec());
+    var out = Object.keys(map).map(function (k) { return map[k]; });
+    out.sort(function (a, b) { return a.id === me ? -1 : b.id === me ? 1 : (b.ts || 0) - (a.ts || 0); });
+    return out;
+  }
+  function onLive(c) {
+    peerList = c.peers;
+    if (!S.joined || !S.profile) return;
+    S.members = composeMembers(); paintStories(); paintAlliance();
+    peerList.forEach(function (p) {
+      var x = p.presence;
+      if (p.isMe || !x || x.room !== S.joined || x.stampTo !== S.profile.id || !x.stampAt) return;
+      var sig = x.pid + ':' + x.stampAt; if (seenStamps[sig]) return; seenStamps[sig] = 1;
+      var i = +x.stampI;
+      if (x.stampAt >= joinedAt - 5000 && STAMPS[i] && S.phase === 'home') toast(String(x.name || '').slice(0, 8) + '：' + STAMPS[i]);
+    });
+  }
+  function pushPresence() {
+    if (!ROOM || !S.joined || !S.profile) return;
+    var r = selfRec();
+    try { ROOM.presence({ room: S.joined, pid: r.id, name: r.name, status: r.status, day: r.day, tStudy: r.tStudy, wStudy: r.wStudy, streak: r.streak }).catch(function () {}); } catch (e) {}
+  }
+  function startLive() {
+    stopLive(); if (!ROOM) return;
+    try { unPeers = ROOM.onPeers(onLive, function () {}); } catch (e) { unPeers = null; }
+    pushPresence();
+  }
+  function stopLive() {
+    if (unPeers) { try { unPeers(); } catch (e) {} unPeers = null; }
+    peerList = [];
+    if (ROOM) { try { ROOM.presence({ room: null, pid: null, name: null, status: null, day: null, tStudy: null, wStudy: null, streak: null, stampTo: null, stampI: null, stampAt: null }).catch(function () {}); } catch (e) {} }
+  }
+  function liveStamp(toId, i, ts) {
+    if (!ROOM || !S.joined || !S.profile) return;
+    try { ROOM.presence({ stampTo: toId, stampI: i, stampAt: ts }).catch(function () {}); } catch (e) {}
+    setTimeout(function () { try { if (ROOM) ROOM.presence({ stampTo: null, stampI: null, stampAt: null }).catch(function () {}); } catch (e) {} }, 8000);
+  }
+
+  var seenStamps = {};
+  function onStamps(arr) {
+    arr.forEach(function (r) {
+      var sig = r.from + ':' + r.ts;
+      if (seenStamps[sig]) return;
+      seenStamps[sig] = 1;
+      if (r.ts >= joinedAt - 5000 && S.phase === 'home') toast(esc0(r.fromName) + '：' + esc0(r.stamp));
+    });
+  }
+  var esc0 = function (s) { return String(s == null ? '' : s); };
+
+  /* ---------- toast ---------- */
+  var toastT;
+  function toast(text) {
+    var t = $('#toast'); t.textContent = text; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2800);
+  }
+
+  /* ---------- avatar ---------- */
+  function avatar(name, status, size, bubble) {
+    var h = hue(name), live = status !== 'idle';
+    var b = '';
+    if (bubble) {
+      b = bubble.note
+        ? '<div class="bubble"><span class="t">' + esc(bubble.note) + '</span><i></i></div>'
+        : (bubble.ghost ? '<div class="bubble ghost"><span class="t">' + esc(bubble.ghost) + '</span><i></i></div>' : '');
+    }
+    return '<div class="av' + (bubble ? ' hb' : '') + '">' + b +
+      '<div class="avr' + (live ? ' live' : '') + '" style="width:' + size + 'px;height:' + size + 'px;background:' + (STATUS[status] || STATUS.idle).ring + '">' +
+      '<div class="avi" style="font-size:' + Math.round(size * 0.36) + 'px;background:linear-gradient(135deg,hsl(' + h + ' 55% 46%),hsl(' + ((h + 50) % 360) + ' 55% 32%))">' + esc((name || '?').slice(0, 1)) + '</div></div></div>';
+  }
+
+  /* ---------- warm tone (eye comfort) ---------- */
+  var WARM = [0, 0.10, 0.18, 0.28], WARM_L = ['なし', '弱', '中', '強'];
+  var warmLv = (function () { var v = parseInt(lsGet('rc:warm2'), 10); return v >= 0 && v <= 3 ? v : 2; })();
+  function paintWarm() {
+    var w = $('#warm'); w.hidden = warmLv === 0; w.style.background = 'rgba(255,165,70,' + WARM[warmLv] + ')';
+    var b = $('#warmBtn'); b.classList.toggle('on', warmLv > 0);
+    b.innerHTML = ic('moon', 16) + '暖色 ' + WARM_L[warmLv];
+  }
+
+  /* ---------- quick start card: subject, timers, daily goal ---------- */
+  var SUBJ = ['英語', '数学', '国語', '理科', '社会', 'その他'];
+  function todayStudy() { return ((S.log.days || {})[todayKey()] || {}).studyMin || 0; }
+  function paintQuick() {
+    var el = $('#quickStart'); if (!el) return;
+    var t = todayStudy(), g = S.goal, pct = Math.min(100, t / g * 100);
+    el.innerHTML = '<div class="eyebrow">' + ic('book', 16) + '勉強タイマー</div>' +
+      '<div class="chips">' + SUBJ.map(function (x) { return '<button class="chip' + (x === S.subject ? ' on' : '') + '" data-act="subj" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="quick" style="margin-top:14px">' + [15, 30, 60, 90].map(function (m) { return '<button class="qt" data-act="fxQuick" data-v="' + m + '">' + m + '<small>分</small></button>'; }).join('') + '</div>' +
+      '<div class="goal"><div class="gh"><span>今日の目標 <b>' + fmtMin(g) + '</b><button class="gbtn" data-act="goal" data-v="-30" aria-label="目標を30分減らす">−30</button><button class="gbtn" data-act="goal" data-v="30" aria-label="目標を30分増やす">＋30</button></span><span><b>' + fmtMin(t) + '</b>' + (t >= g ? ' 🎯達成' : '') + '</span></div><div class="gb"><i style="width:' + pct + '%"></i></div></div>' +
+      '<p class="note" style="margin-bottom:12px">押すとすぐ始まります。終わった時間だけが記録されます。</p>' +
+      '<button class="btn sub" data-act="quickSleep">' + ic('moon', 18) + '寝る（卓上時計をつける）</button>';
+  }
+  function afterRecord() {
+    paintQuick();
+    if (!DB && !ROOM && S.profile) S.members = codeMembers();
+    paintStories(); paintAlliance();
+  }
+
+  /* ---------- painting: header, stories ---------- */
+  function paintHeader() {
+    $('#tabHome').innerHTML = ic('home', 17) + 'フィード';
+    $('#tabReport').innerHTML = ic('chart', 17) + 'レポート';
+    paintWarm();
+    paintQuick();
+    $('#flow').innerHTML = [['receipt', '請求書'], ['wind', '現実ブリッジ'], ['clock', 'タイマー']].map(function (x, i) {
+      return '<span class="' + (i === 0 ? 'on' : '') + '">' + ic(x[0], 14) + (i + 1) + '. ' + x[1] + '</span>' + (i < 2 ? ic('arrow', 12) : '');
+    }).join('');
+    $('#icStudy').innerHTML = ic('book', 40);
+    $('#icSleep').innerHTML = ic('moon', 40);
+    $('#doneBtn').innerHTML = ic('check', 28) + ' 実行した！';
+  }
+  function paintStories() {
+    var me = S.profile ? S.profile.name : 'あなた';
+    var friends = S.members.filter(function (m) { return !S.profile || m.id !== S.profile.id; });
+    var h = '<div class="story">' + avatar(me, S.myStatus, 60, { note: STATUS[S.myStatus].note, ghost: 'いまの宣言は？' }) + '<div class="nm">' + esc(me) + '</div></div>';
+    friends.forEach(function (m) {
+      var st = STATUS[m.status] ? m.status : 'idle';
+      h += '<div class="story">' + avatar(m.name, st, 60, { note: STATUS[st].note }) + '<div class="nm">' + esc(m.name) + '</div></div>';
+    });
+    if (!friends.length) h += '<button class="story" data-act="goAlliance" style="padding-top:36px"><div class="add-friend">' + ic('userplus', 22) + '</div><div class="nm">友達を追加</div></button>';
+    $('#stories').innerHTML = h;
+  }
+
+  /* ---------- painting: invoice ---------- */
+  function buildInvoice() {
+    var N = 26, pts = ['0 0', '100% 0'];
+    for (var i = N; i >= 0; i--) pts.push((i / N * 100) + '% ' + (i % 2 ? 'calc(100% - 9px)' : '100%'));
+    var d = new Date();
+    var dateStr = d.getFullYear() + '/' + z2(d.getMonth() + 1) + '/' + z2(d.getDate()) + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes());
+    var bars = '';
+    for (var j = 0; j < 48; j++) bars += '<i style="width:' + ((j * 7) % 3 === 0 ? 3 : 1.5) + 'px"></i>';
+    $('#invoice').innerHTML =
+      '<div class="card">' +
+      '<div class="eyebrow">' + ic('chart', 16) + 'インサイト · 今夜のSNS</div>' +
+      '<div class="eyebrow" style="margin-top:16px">SNSを見てしまった時間</div>' +
+      '<div class="big" id="bigMin">30分</div>' +
+      '<input type="range" id="minSlider" min="5" max="180" step="5" value="30" aria-label="SNSを見た時間（分）">' +
+      '<div class="quick">' + [[15, '15分'], [30, '30分'], [60, '1時間'], [120, '2時間']].map(function (q) { return '<button class="q" data-act="quick" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="tiles">' +
+      '<div class="tile"><div class="l">失われた睡眠時間</div><div class="v" id="tSleep"></div><div class="bar"><i id="barSleep" style="background:var(--sleep)"></i></div></div>' +
+      '<div class="tile"><div class="l">失われた勉強時間</div><div class="v" id="tStudy"></div><div class="bar"><i id="barStudy" style="background:var(--study)"></i></div></div>' +
+      '<div class="tile"><div class="l">覚えられたはずの英単語</div><div class="v" id="tWords"></div></div>' +
+      '<div class="tile"><div class="l">解けたはずの問題</div><div class="v" id="tProbs"></div></div>' +
+      '</div></div>' +
+      '<div class="rwrap"><div class="receipt" style="clip-path:polygon(' + pts.join(',') + ')">' +
+      '<div class="hd"><div class="ttl">ライフ請求書</div><div class="sm">LIFE INVOICE</div><div class="sm">No.' + todayKey().replace(/-/g, '') + ' ／ ' + dateStr + '</div></div>' +
+      '<div class="dash"></div>' +
+      '<div class="row"><span>SNS閲覧時間</span><b id="rMin"></b></div>' +
+      '<div class="row"><span>失われた睡眠</span><b id="rSleep"></b></div>' +
+      '<div class="row"><span>失われた勉強</span><b id="rStudy"></b></div>' +
+      '<div class="row"><span>英単語（×0.8語/分）</span><b id="rWords"></b></div>' +
+      '<div class="row"><span>問題（15分=1問）</span><b id="rProbs"></b></div>' +
+      '<div class="dash"></div>' +
+      '<div class="tot"><span>取り戻せる時間</span><span id="rTotal"></span></div>' +
+      '<div class="sm" style="margin-top:4px">請求先：未来のあなた</div>' +
+      '<div class="barcode">' + bars + '</div></div></div>' +
+      '<button class="btn grad xl" data-act="accept">請求を受け入れて端末を置く ' + ic('arrow', 22) + '</button>';
+    paintInvoice();
+  }
+  function paintInvoice() {
+    var m = S.minutes, w = wordsOf(m), p = probsOf(m), pct = Math.min(100, m / 180 * 100);
+    $('#bigMin').textContent = fmtMin(m);
+    $('#minSlider').value = m;
+    $('#tSleep').textContent = fmtMin(m); $('#tStudy').textContent = fmtMin(m);
+    $('#tWords').innerHTML = w + '<small>語</small>'; $('#tProbs').innerHTML = p + '<small>問</small>';
+    $('#barSleep').style.width = pct + '%'; $('#barStudy').style.width = pct + '%';
+    $('#rMin').textContent = m + ' 分'; $('#rSleep').textContent = '-' + m + ' 分'; $('#rStudy').textContent = '-' + m + ' 分';
+    $('#rWords').textContent = '-' + w + ' 語'; $('#rProbs').textContent = '-' + p + ' 問'; $('#rTotal').textContent = fmtMin(m);
+    document.querySelectorAll('.q').forEach(function (b) { b.classList.toggle('on', +b.dataset.v === m); });
+  }
+
+  /* ---------- painting: alliance ---------- */
+  function paintAlliance() {
+    var el = $('#alliance'); if (!el) return;
+    if (!DB && !ROOM) { paintCode(el); return; }
+    var badge = '<span class="sync">' + (DB ? ic('cloud', 14) + 'リアルタイム同期' : ROOM ? ic('cloud', 14) + 'ライブ共有' : ic('hdd', 14) + 'この端末内のみ') + '</span>';
+    var h = '<div class="card"><div class="ah"><h2>' + ic('users', 20) + '寝落ち同盟</h2>' + badge + '</div>';
+    var warn = '';
+    if (DB && (S.canWrite === false || S.writeErr === 'invalid_argument')) warn = ROOM
+      ? '<p class="note warn">この端末は閲覧のみなので、記録は保存されません。ページを開いている間は友達にライブで見えて、スタンプも送れます。ずっと残したいときは、持ち主に「コントリビューター」か「編集者」にしてもらってね。</p>'
+      : '<p class="note warn">この端末は共有データに書き込めません。ページの持ち主に、共有設定を「コントリビューター」にしてもらってね。</p>';
+    else if (S.writeErr) warn = '<p class="note warn">うまく送れませんでした。少し待ってからもう一度ためしてね。</p>';
+    else if (S.subErr) warn = '<p class="note warn">共有データにつながりにくい状態です。</p>';
+
+    if (!S.joined) {
+      h += '<p class="hint">友達も同じリンクを開いて同じ4桁の合言葉を入れれば、別々のタブレットや別のアカウントでも状況と勉強時間を見せ合えるよ。</p>' +
+        '<input class="field" id="nameIn" maxlength="8" placeholder="ニックネーム" autocomplete="off" value="' + esc(S.draft.name || (S.profile && S.profile.name) || '') + '">' +
+        '<input class="field code" id="codeIn" maxlength="4" inputmode="numeric" placeholder="合言葉（4桁）" autocomplete="off" value="' + esc(S.draft.code) + '">' +
+        (S.err ? '<p class="err" style="margin-bottom:12px">' + esc(S.err) + '</p>' : '') +
+        '<button class="btn grad" data-act="join">同盟に参加する</button>' +
+        (DB ? '' : '<p class="note">共有ストレージが使えない環境です。同じブラウザ内でのデモ動作になります。</p>') + warn;
+    } else {
+      h += '<div class="ah" style="margin-bottom:12px"><span class="hint" style="margin:0">ルーム <b style="color:var(--fg);letter-spacing:.2em;font-family:var(--num)">' + esc(S.joined) + '</b></span>' +
+        '<button class="leave" data-act="leave">' + ic('logout', 15) + '退出</button></div>' +
+        '<div class="stack">' +
+        '<button class="btn sub' + (S.myStatus === 'sleep' ? ' on-sleep' : '') + '" data-act="status" data-v="sleep">いまから寝る！💤</button>' +
+        '<button class="btn sub' + (S.myStatus === 'study' ? ' on-study' : '') + '" data-act="status" data-v="study">いまから勉強する！✍️</button>' +
+        (S.myStatus !== 'idle' ? '<button class="mini" data-act="status" data-v="idle">ステータスを消す</button>' : '') + '</div>' + warn + rankHtml() +
+        '<div class="members">';
+      S.members.forEach(function (m) {
+        var isMe = S.profile && m.id === S.profile.id, st = STATUS[isMe ? S.myStatus : m.status] ? (isMe ? S.myStatus : m.status) : 'idle';
+        h += '<div class="member"><div class="mrow">' + avatar(m.name, st, 52) + '<div><div class="nm">' + esc(m.name) + (isMe ? ' <span style="color:var(--faint);font-size:12px;font-weight:400">（あなた）</span>' : '') + '</div><div class="st">' + esc(STATUS[st].note || STATUS.idle.label) + (m.live && !isMe ? ' <span style="color:#8fc9b4">● ライブ</span>' : '') + '</div>' + statLine(m, isMe) + '</div></div>';
+        if (!isMe) h += '<div class="stamps">' + STAMPS.map(function (s, i) { return '<button class="stampbtn" data-act="stamp" data-to="' + esc(m.id) + '" data-i="' + i + '">' + s + '</button>'; }).join('') + '</div>';
+        h += '</div>';
+      });
+      if (S.members.length <= 1) h += '<p class="empty">まだ友達がいないよ。友達にこのページのリンクを渡して、同じ合言葉を入れてもらってね。</p>';
+      h += '</div><button class="demo" data-act="demo">' + ic('userplus', 18) + 'デモ用の友達3人を追加</button>' +
+        '<p class="note">友達を招待するには、このページの共有メニューから友達を招待して、同じ4桁の合言葉を入れてもらいます。別のClaudeアカウントの友達は、閲覧だけでも、ページを開いている間はライブで見え合えます。</p>';
+    }
+    el.innerHTML = h + '</div>';
+  }
+
+  /* ---------- report ---------- */
+  /* ---------- serverless alliance: friends join by pasting a share code ---------- */
+  /* ---------- tiny QR encoder (byte mode, ECC L) ---------- */
+  var QR = (function () {
+    var ECC = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30];
+    var BLK = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25];
+    function raw(v) { var r = (16 * v + 128) * v + 64; if (v >= 2) { var n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+    function dcw(v) { return Math.floor(raw(v) / 8) - ECC[v] * BLK[v]; }
+    function mul(x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+    function rsDiv(d) { var r = [], i, j; for (i = 0; i < d - 1; i++) r.push(0); r.push(1); var root = 1; for (i = 0; i < d; i++) { for (j = 0; j < r.length; j++) { r[j] = mul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+    function rsRem(data, div) { var r = div.map(function () { return 0; }); data.forEach(function (b) { var f = b ^ r.shift(); r.push(0); div.forEach(function (c, i) { r[i] ^= mul(c, f); }); }); return r; }
+    function encode(str) {
+      var bytes = unescape(encodeURIComponent(str)).split('').map(function (c) { return c.charCodeAt(0); });
+      var v, i, j;
+      for (v = 1; v <= 40; v++) if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dcw(v) * 8) break;
+      if (v > 40) return null;
+      var bb = []; function put(x, n) { for (var k = n - 1; k >= 0; k--) bb.push((x >>> k) & 1); }
+      put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(function (b) { put(b, 8); });
+      var cap = dcw(v) * 8; put(0, Math.min(4, cap - bb.length)); while (bb.length % 8) bb.push(0);
+      for (var pad = 0xEC; bb.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+      var data = []; for (i = 0; i < bb.length; i += 8) { var q = 0; for (j = 0; j < 8; j++) q = (q << 1) | bb[i + j]; data.push(q); }
+      var nb = BLK[v], eb = ECC[v], rw = Math.floor(raw(v) / 8), ns = nb - rw % nb, sl = Math.floor(rw / nb), div = rsDiv(eb), blocks = [], k = 0;
+      for (i = 0; i < nb; i++) { var dat = data.slice(k, k + sl - eb + (i < ns ? 0 : 1)); k += dat.length; var ec = rsRem(dat, div); if (i < ns) dat.push(0); blocks.push(dat.concat(ec)); }
+      var cw = []; for (i = 0; i < blocks[0].length; i++) blocks.forEach(function (b, jj) { if (i !== sl - eb || jj >= ns) cw.push(b[i]); });
+      var size = v * 4 + 17, M = [], F = [];
+      for (i = 0; i < size; i++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+      function set(x, y, d) { M[y][x] = d; F[y][x] = true; }
+      for (i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+      function finder(x, y) { for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) { var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < size && yy >= 0 && yy < size) set(xx, yy, d !== 2 && d !== 4); } }
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      var ap = []; if (v > 1) { var na = Math.floor(v / 7) + 2, st = v === 32 ? 26 : Math.ceil((v * 4 + 4) / (na * 2 - 2)) * 2; ap = [6]; for (var p = size - 7; ap.length < na; p -= st) ap.splice(1, 0, p); }
+      ap.forEach(function (a, ia) { ap.forEach(function (b, ib) { if ((ia === 0 && ib === 0) || (ia === 0 && ib === ap.length - 1) || (ia === ap.length - 1 && ib === 0)) return; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }); });
+      function fmt(mask) {
+        var d = (1 << 3) | mask, r = d; for (var n = 0; n < 10; n++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        var bits = ((d << 10) | r) ^ 0x5412, bt = function (n) { return ((bits >>> n) & 1) !== 0; };
+        for (var n = 0; n <= 5; n++) set(8, n, bt(n)); set(8, 7, bt(6)); set(8, 8, bt(7)); set(7, 8, bt(8)); for (var n = 9; n < 15; n++) set(14 - n, 8, bt(n));
+        for (var n = 0; n < 8; n++) set(size - 1 - n, 8, bt(n)); for (var n = 8; n < 15; n++) set(8, size - 15 + n, bt(n)); set(8, size - 8, true);
+      }
+      fmt(0);
+      if (v >= 7) { var r2 = v; for (i = 0; i < 12; i++) r2 = (r2 << 1) ^ ((r2 >>> 11) * 0x1F25); var vb = (v << 12) | r2; for (i = 0; i < 18; i++) { var bit = ((vb >>> i) & 1) !== 0, a = size - 11 + i % 3, b = Math.floor(i / 3); set(a, b, bit); set(b, a, bit); } }
+      var bi = 0; for (var right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (var vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) { var x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert; if (!F[y][x] && bi < cw.length * 8) { M[y][x] = ((cw[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0; bi++; } } }
+      function mask(m) { for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) { var inv; switch (m) { case 0: inv = (x + y) % 2 === 0; break; case 1: inv = y % 2 === 0; break; case 2: inv = x % 3 === 0; break; case 3: inv = (x + y) % 3 === 0; break; case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break; case 5: inv = x * y % 2 + x * y % 3 === 0; break; case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break; default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0; } if (!F[y][x] && inv) M[y][x] = !M[y][x]; } }
+      function pen() { var s = 0, y, x, run; for (var t = 0; t < 2; t++) for (y = 0; y < size; y++) { run = 1; for (x = 1; x < size; x++) { var a = t ? M[x][y] : M[y][x], b = t ? M[x - 1][y] : M[y][x - 1]; if (a === b) { run++; if (run === 5) s += 3; else if (run > 5) s++; } else run = 1; } } for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) if (M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) s += 3; var dk = 0; M.forEach(function (r) { r.forEach(function (c) { if (c) dk++; }); }); s += Math.floor(Math.abs(dk * 20 - size * size * 10) / (size * size)) * 10; return s; }
+      var best = 0, bp = 1e9; for (var m = 0; m < 8; m++) { mask(m); fmt(m); var pp = pen(); if (pp < bp) { bp = pp; best = m; } mask(m); }
+      mask(best); fmt(best);
+      return { size: size, m: M };
+    }
+    function draw(canvas, str, px) {
+      var q = encode(str); if (!q) return false;
+      var n = q.size + 8, s = Math.max(2, Math.floor(px / n)), g = canvas.getContext('2d'); canvas.width = canvas.height = n * s;
+      g.fillStyle = '#fff'; g.fillRect(0, 0, n * s, n * s); g.fillStyle = '#000';
+      for (var y = 0; y < q.size; y++) for (var x = 0; x < q.size; x++) if (q.m[y][x]) g.fillRect((x + 4) * s, (y + 4) * s, s, s);
+      return true;
+    }
+    return { encode: encode, draw: draw };
+  })();
+
+  function myCode() {
+    var x = myStats(), o = { i: S.profile.id, n: S.profile.name, w: x.wStudy, t: x.tStudy, d: todayKey(), s: x.streak, a: Date.now() };
+    try { return 'RC1.' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); } catch (e) { return ''; }
+  }
+  function parseCode(c) {
+    c = String(c || '').trim();
+    var lm = c.match(/#f=([A-Za-z0-9_+=\/-]+)/);
+    if (lm) c = 'RC1.' + lm[1].replace(/-/g, '+').replace(/_/g, '/');
+    if (c.indexOf('RC1.') !== 0) return null;
+    try {
+      var o = JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));
+      if (!o || !o.i || !o.n) return null;
+      var at = num(o.a);
+      return { id: 'c' + String(o.i).slice(0, 40), name: String(o.n).slice(0, 8), wStudy: num(o.w), tStudy: num(o.t), day: String(o.d || '').slice(0, 10), streak: num(o.s), at: at, ts: at, cf: true, status: 'idle' };
+    } catch (e) { return null; }
+  }
+  function inviteLink() {
+    var base = ''; try { base = location.href.split('#')[0]; } catch (e) {}
+    return base + '#f=' + myCode().slice(4).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function applyFriend(f) {
+    if (!S.profile || !f) return false;
+    if (f.id === 'c' + S.profile.id) { toast('これは自分の招待だよ'); return false; }
+    S.cf = (S.cf || []).filter(function (x) { return x.id !== f.id; }); S.cf.push(f);
+    lsSet('rc:cf', JSON.stringify(S.cf)); S.members = codeMembers(); paintStories(); paintAlliance();
+    toast(f.name + 'を追加したよ。あなたの招待も送ってね');
+    return true;
+  }
+  function takePending() {
+    if (!S.pending || !S.profile) return;
+    var f = S.pending; S.pending = null;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    applyFriend(f);
+  }
+  function codeMembers() {
+    if (!S.profile) return [];
+    var me = selfRec();
+    var list = (S.cf || []).slice().sort(function (a, b) { return statOf(b, false).wStudy - statOf(a, false).wStudy; });
+    return [me].concat(list);
+  }
+  function addCodeDemo() {
+    var now = Date.now(), cur = (S.cf || []).filter(function (x) { return !x.demo; });
+    DEMOS.forEach(function (d) { cur.push({ id: 'c' + d.id, name: d.name, wStudy: d.wStudy, tStudy: d.tStudy, day: todayKey(), streak: d.streak, at: now, ts: now, cf: true, demo: true, status: 'idle' }); });
+    S.cf = cur; lsSet('rc:cf', JSON.stringify(cur));
+    if (S.profile) { S.members = codeMembers(); paintStories(); paintAlliance(); }
+  }
+  function paintCode(el) {
+    var h = '<div class="card"><div class="ah"><h2>' + ic('users', 20) + '寝落ち同盟</h2><span class="sync">' + ic('hdd', 14) + 'コードでつながる</span></div>';
+    if (!S.profile) {
+      h += '<p class="hint">ニックネームを決めると、あなたの勉強記録を「コード」にして友達に送れます。サーバーも登録もいりません。</p>' +
+        (S.pending ? '<p class="invite-note">' + esc(S.pending.name) + 'さんから招待が届いています。ニックネームを決めると、ランキングに追加されます。</p>' : '') +
+        '<input class="field" id="nameIn" maxlength="8" placeholder="ニックネーム" autocomplete="off" value="' + esc(S.draft.name) + '">' +
+        (S.err ? '<p class="err" style="margin-bottom:12px">' + esc(S.err) + '</p>' : '') +
+        '<button class="btn grad" data-act="codeStart">はじめる</button>' +
+        '<button class="demo" data-act="demo">' + ic('userplus', 18) + 'デモ用の友達3人を追加</button>';
+    } else {
+      h += '<p class="hint">友達に招待リンクを送ろう。リンクをタップするだけで、あなたが友達のランキングに入ります。</p>' +
+        '<button class="btn grad" data-act="inviteShare">' + ic('userplus', 20) + '友達に招待を送る</button>' +
+        '<div class="two" style="margin-top:10px"><button class="btn sub sm" data-act="inviteCopy">リンクをコピー</button><button class="btn sub sm" data-act="inviteQr">' + ic('userplus', 16) + 'QRで見せる</button></div>' +
+        '<details class="manual"><summary>コードや招待リンクを貼って追加する</summary>' +
+        '<textarea class="codebox" id="myCode" readonly rows="3">' + esc(myCode()) + '</textarea>' +
+        '<button class="btn sub sm" data-act="copyCode" style="margin:10px 0 14px">自分のコードをコピー</button>' +
+        '<input class="field" id="friendCode" placeholder="友達のコード（RC1. から）か招待リンク" autocomplete="off" style="font-size:14px">' +
+        '<button class="btn grad sm" data-act="codeAdd">友達を追加</button></details>' + rankHtml() + '<div class="members">';
+      S.members.forEach(function (m) {
+        var isMe = m.id === S.profile.id, st = isMe ? S.myStatus : 'idle';
+        h += '<div class="member"><div class="mrow">' + avatar(m.name, st, 52) + '<div style="flex:1;min-width:0"><div class="nm">' + esc(m.name) + (isMe ? ' <span style="color:var(--faint);font-size:12px;font-weight:400">（あなた）</span>' : '') + '</div><div class="st">' + esc(STATUS[st].note || (isMe ? STATUS.idle.label : (m.demo ? 'デモの友達' : 'コードの友達'))) + '</div>' + statLine(m, isMe) + '</div>' +
+          (!isMe ? '<button class="xbtn" data-act="codeDel" data-id="' + esc(m.id) + '">削除</button>' : '') + '</div></div>';
+      });
+      h += '</div>';
+      if (S.members.length <= 1) h += '<p class="empty">まだ友達がいないよ。コードを送りあってみよう。</p>';
+      h += '<button class="demo" data-act="demo">' + ic('userplus', 18) + 'デモ用の友達3人を追加</button><p class="note">記録はこの端末の中だけに保存されます。</p>';
+    }
+    el.innerHTML = h + '</div>';
+  }
+
+  /* ---------- weekly receipt as an image ---------- */
+  var lastReport = null;
+  function makeCard() {
+    var R = lastReport || { name: 'あなた', sns: 0, min: 0, study: 0, sleep: 0, words: 0, streak: 0 };
+    var c = document.createElement('canvas'); c.width = 1080; c.height = 1500;
+    var g = c.getContext('2d'), F = '"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif';
+    g.fillStyle = '#0F172A'; g.fillRect(0, 0, 1080, 1500);
+    var gr = g.createLinearGradient(0, 0, 1080, 1500); gr.addColorStop(0, '#c9784a'); gr.addColorStop(.5, '#b5527f'); gr.addColorStop(1, '#7a55a3');
+    g.fillStyle = gr; g.fillRect(0, 0, 1080, 14);
+    var x0 = 90, x1 = 990, y0 = 110, y1 = 1360, n = 30, w = (x1 - x0) / n;
+    g.fillStyle = '#d9d5c7'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.lineTo(x1, y1);
+    for (var i = n - 1; i >= 0; i--) g.lineTo(x0 + w * i, i % 2 ? y1 - 26 : y1);
+    g.closePath(); g.fill();
+    var ink = '#26251f', cx = 540;
+    var T = function (t, x, y, size, wt, al, col) { g.font = (wt || 400) + ' ' + size + 'px ' + F; g.textAlign = al || 'left'; g.fillStyle = col || ink; g.fillText(t, x, y); };
+    var dash = function (y) { g.strokeStyle = 'rgba(38,37,31,.45)'; g.lineWidth = 3; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(x0 + 50, y); g.lineTo(x1 - 50, y); g.stroke(); g.setLineDash([]); };
+    T('今週のレシート', cx, 235, 70, 700, 'center');
+    T('WEEKLY RECEIPT', cx, 285, 28, 400, 'center', 'rgba(38,37,31,.6)');
+    var d2 = new Date(), d1 = new Date(); d1.setDate(d1.getDate() - 6);
+    T(R.name + '  ／  ' + (d1.getMonth() + 1) + '/' + d1.getDate() + ' – ' + (d2.getMonth() + 1) + '/' + d2.getDate(), cx, 345, 32, 400, 'center', 'rgba(38,37,31,.75)');
+    dash(395);
+    var rows = [['SNSに使った時間（請求）', '-' + fmtMin(R.sns)], ['勉強した時間', '+' + fmtMin(R.study)], ['おやすみ時間', '+' + fmtMin(R.sleep)], ['救われた英単語', R.words + ' 語'], ['連続達成', R.streak + ' 日']];
+    rows.forEach(function (r, k) { var y = 480 + k * 96; T(r[0], x0 + 60, y, 38, 400, 'left'); T(r[1], x1 - 60, y, 42, 700, 'right'); });
+    dash(980);
+    var net = R.min - R.sns;
+    T('今週の収支', x0 + 60, 1080, 42, 700, 'left');
+    T((net >= 0 ? '+' : '-') + fmtMin(Math.abs(net)), x1 - 60, 1100, 82, 700, 'right', net >= 0 ? '#2f7a63' : '#a8534f');
+    T('SNSより、未来の自分に時間を。', cx, 1220, 32, 400, 'center', 'rgba(38,37,31,.7)');
+    T('Reclaim', cx, 1420, 52, 700, 'center', '#c9cfd9');
+    return c.toDataURL('image/png');
+  }
+
+  function paintReport() {
+    var days = S.log.days || {}, vals = Object.keys(days).map(function (k) { return days[k]; });
+    var sum = function (k) { return vals.reduce(function (a, d) { return a + (d[k] || 0); }, 0); };
+    var total = sum('min'), sleepMin = sum('sleepMin'), studyMin = sum('studyMin'), words = sum('words'), count = sum('n');
+    var streak = streakOf(days);
+    var last7 = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var r = days[todayKey(d)] || {};
+      last7.push({ label: '日月火水木金土'.charAt(d.getDay()), min: r.min || 0, sleep: r.sleepMin || 0, study: r.studyMin || 0, today: i === 0 });
+    }
+    var weekMin = last7.reduce(function (a, d) { return a + d.min; }, 0);
+    var maxMin = Math.max.apply(null, [30].concat(last7.map(function (d) { return d.min; })));
+    var praise;
+    if (!count) praise = '最初の1回を待ってるよ。請求書を開いて、端末を置くところから始めよう。';
+    else {
+      praise = 'この7日間で' + fmtMin(weekMin) + '、英単語にすると' + wordsOf(weekMin) + '語ぶんの時間を取り戻したよ。';
+      praise += streak >= 3 ? streak + '日連続は、気合いではなく「習慣」になってきた証拠。' : 'まず続けられた1日が、いちばん大きな一歩。';
+      praise += '夜に自分から画面を置ける受験生は、本当に強い。';
+    }
+    var name = S.profile ? S.profile.name : 'あなた';
+    var cols = last7.map(function (d) {
+      var rest = Math.max(0, d.min - d.sleep - d.study);
+      return '<div class="col7"><div class="n">' + (d.min || '') + '</div><div class="stk" style="height:' + Math.max(d.min ? 6 : 2, d.min / maxMin * 100) + '%">' +
+        (d.study ? '<div style="flex:' + d.study + ';background:var(--study)"></div>' : '') +
+        (d.sleep ? '<div style="flex:' + d.sleep + ';background:var(--sleep)"></div>' : '') +
+        (rest ? '<div style="flex:' + rest + ';background:#64748b"></div>' : '') +
+        '</div><div class="d' + (d.today ? ' today' : '') + '">' + d.label + '</div></div>';
+    }).join('');
+    var wk = { sns: 0, min: 0, study: 0, sleep: 0, words: 0 }, subj = {};
+    for (var q = 0; q < 7; q++) {
+      var dd = new Date(); dd.setDate(dd.getDate() - q); var r2 = days[todayKey(dd)] || {};
+      wk.sns += r2.sns || 0; wk.min += r2.min || 0; wk.study += r2.studyMin || 0; wk.sleep += r2.sleepMin || 0; wk.words += r2.words || 0;
+      var sj = r2.subj || {}; Object.keys(sj).forEach(function (k) { subj[k] = (subj[k] || 0) + sj[k]; });
+    }
+    lastReport = { name: name, sns: wk.sns, min: wk.min, study: wk.study, sleep: wk.sleep, words: wk.words, streak: streak };
+    var net = wk.min - wk.sns;
+    var balHtml = '<div class="card"><div class="eyebrow">' + ic('receipt', 16) + '今週のライフ収支</div><div class="bal"><div><small>SNSで使った時間（請求）</small><b style="color:#d98a8a">-' + fmtMin(wk.sns) + '</b></div><div><small>取り戻した時間</small><b style="color:#8fc9b4">+' + fmtMin(wk.min) + '</b></div></div>' +
+      '<p class="note" style="margin-top:12px">差し引き <b style="color:var(--fg)">' + (net >= 0 ? '+' : '-') + fmtMin(Math.abs(net)) + '</b>。請求書を「受け入れた」時間を、SNSで使った時間として数えています。</p></div>';
+    var sKeys = Object.keys(subj).sort(function (a, b) { return subj[b] - subj[a]; }), sMax = Math.max.apply(null, [1].concat(sKeys.map(function (k) { return subj[k]; })));
+    var subjHtml = '<div class="card"><div class="eyebrow">' + ic('book', 16) + '科目ごとの勉強（直近7日）</div>' + (sKeys.length
+      ? '<div class="subj">' + sKeys.map(function (k) { return '<div class="sj"><span>' + esc(k) + '</span><div class="tr"><i style="width:' + (subj[k] / sMax * 100) + '%"></i></div><b>' + fmtMin(subj[k]) + '</b></div>'; }).join('') + '</div>'
+      : '<p class="note">タイマーで科目を選んで勉強すると、ここに内訳が出ます。</p>') + '</div>';
+    var goalDays = vals.filter(function (d) { return (d.studyMin || 0) >= S.goal; }).length, sleepDays = vals.filter(function (d) { return (d.sleepMin || 0) > 0; }).length;
+    var BADGES = [['🌱', 'はじめの一歩', count >= 1], ['🔥', '3日連続', streak >= 3], ['🏅', '7日連続', streak >= 7], ['🎯', '目標達成', goalDays >= 1], ['⏱️', '累計10時間', total >= 600], ['📚', '英単語300語', words >= 300], ['🌙', 'おやすみ3日', sleepDays >= 3]];
+    var badgeHtml = '<div class="badges">' + BADGES.map(function (b) { return '<div class="bd' + (b[2] ? ' on' : '') + '"><div class="c"><div>' + b[0] + '</div></div>' + b[1] + '</div>'; }).join('') + '</div>';
+    var st0 = new Date(); st0.setHours(0, 0, 0, 0); st0.setDate(st0.getDate() - st0.getDay() - 28);
+    var tdy = new Date(); tdy.setHours(0, 0, 0, 0);
+    var heat = '<div class="heat">' + '日月火水木金土'.split('').map(function (x) { return '<i class="dl">' + x + '</i>'; }).join('');
+    for (var u = 0; u < 35; u++) {
+      var cd = new Date(st0); cd.setDate(st0.getDate() + u);
+      if (cd > tdy) { heat += '<i style="background:none"></i>'; continue; }
+      var sm = (days[todayKey(cd)] || {}).studyMin || 0, al = sm === 0 ? 0 : sm < 30 ? 0.25 : sm < 60 ? 0.45 : sm < 120 ? 0.7 : 1;
+      heat += '<i title="' + (cd.getMonth() + 1) + '/' + cd.getDate() + ' ' + sm + '分" style="background:' + (al ? 'rgba(79,174,145,' + al + ')' : 'rgba(255,255,255,.06)') + '"></i>';
+    }
+    heat += '</div>';
+    var heatHtml = '<div class="card"><div class="eyebrow">' + ic('chart', 16) + '勉強した日（5週間）</div>' + heat + '</div>';
+    $('#viewReport').innerHTML = '<div class="rep">' +
+      '<div class="rep-h">' + avatar(name, streak > 0 ? 'study' : 'idle', 56) + '<div>' + esc(name) + ' のリカバリー</div></div>' +
+      '<div class="card"><div class="eyebrow">取り戻した時間（累計）</div><div class="num5">' + fmtMin(total) + '</div>' +
+      '<div class="split"><div><small>睡眠</small><b style="color:#9a8fd0">' + fmtMin(sleepMin) + '</b></div><div><small>勉強</small><b style="color:#5fb99c">' + fmtMin(studyMin) + '</b></div></div></div>' +
+      badgeHtml +
+      '<div class="two"><div class="card"><div class="eyebrow">救われた英単語数</div><div class="num4">' + words + '<small>語</small></div></div>' +
+      '<div class="card"><div class="eyebrow">連続達成日数</div><div class="num4">' + streak + '<small>日</small></div></div></div>' +
+      balHtml + subjHtml +
+      '<div class="card"><div class="ah" style="margin:0"><h2>' + ic('chart', 18) + '直近7日間</h2><span class="sync">合計 ' + fmtMin(weekMin) + '</span></div>' +
+      '<div class="chart">' + cols + '</div>' +
+      '<div class="legend"><span><i style="background:var(--study)"></i>勉強</span><span><i style="background:var(--sleep)"></i>睡眠</span></div></div>' +
+      heatHtml + '<div class="praise"><div>' + ic('trophy', 24) + '<p style="margin:0">' + esc(praise) + '</p></div></div>' +
+      '<button class="btn grad sm" data-act="shareCard">' + ic('receipt', 18) + '今週のレシートを画像にする</button></div>';
+  }
+
+  /* ---------- recording ---------- */
+  function dayRec(days, k) { return Object.assign({ min: 0, words: 0, problems: 0, n: 0, sleepMin: 0, studyMin: 0, sns: 0 }, days[k] || {}); }
+  function recordRecovery(mode, min, subj) {
+    var k = todayKey(), days = Object.assign({}, S.log.days || {}), d = dayRec(days, k);
+    d.min += min; d.words += wordsOf(min); d.problems += probsOf(min); d.n += 1;
+    if (mode === 'sleep') d.sleepMin += min;
+    else { d.studyMin += min; if (subj) { d.subj = Object.assign({}, d.subj || {}); d.subj[subj] = (d.subj[subj] || 0) + min; } }
+    days[k] = d;
+    S.log = Object.assign({}, S.log, { days: days });
+    savePersonal(); afterRecord();
+  }
+  function recordSns(min) {
+    var k = todayKey(), days = Object.assign({}, S.log.days || {}), d = dayRec(days, k);
+    d.sns += min; days[k] = d;
+    S.log = Object.assign({}, S.log, { days: days });
+    savePersonal();
+  }
+  function setStatus(st) {
+    S.myStatus = st; paintStories(); paintAlliance();
+    if (S.joined && S.profile) pushSelf();
+  }
+
+  /* ---------- bridge ---------- */
+  var bTimer;
+  function showFront(show) { $('#front').hidden = !show; }
+  function showBStep(step) {
+    $('#bBreath').hidden = step !== 'breath'; $('#bChoose').hidden = step !== 'choose'; $('#bAction').hidden = step !== 'action';
+    var idx = step === 'breath' ? 0 : 1;
+    document.querySelectorAll('#bridge .dots i').forEach(function (d, i) { d.classList.toggle('on', i === idx); });
+    $('#stepLabel').textContent = ['1. 深呼吸', '2. 小さな行動', '3. 卓上時計'][idx];
+  }
+  function startBridge() {
+    S.phase = 'bridge'; showFront(false); $('#desk').hidden = true; $('#bridge').hidden = false;
+    showBStep('breath');
+    var ring = $('#ring'); ring.style.transition = 'none'; ring.style.transform = 'scale(.7)'; void ring.offsetWidth;
+    var t = 0, last = '';
+    $('#count').textContent = '10'; $('#bword').textContent = '吸う';
+    clearInterval(bTimer);
+    bTimer = setInterval(function () {
+      t = +(t + 0.1).toFixed(1);
+      var ph = t < 4 ? 'in' : t < 6 ? 'hold' : 'out';
+      if (ph !== last) {
+        last = ph;
+        if (ph === 'in') { ring.style.transition = 'transform 4s ease-in-out'; ring.style.transform = 'scale(1.3)'; }
+        else if (ph === 'out') { ring.style.transition = 'transform 4s ease-in-out'; ring.style.transform = 'scale(.7)'; }
+        $('#bword').textContent = ph === 'hold' ? '止める' : ph === 'out' ? '吐く' : '吸う';
+      }
+      $('#count').textContent = Math.max(0, Math.ceil(10 - t));
+      if (t >= 10) { clearInterval(bTimer); showBStep('choose'); }
+    }, 100);
+  }
+  function closeBridge() { clearInterval(bTimer); $('#bridge').hidden = true; S.phase = 'home'; showFront(true); }
+  function pick(mode) {
+    S.mode = mode;
+    $('#actText').innerHTML = mode === 'study'
+      ? 'まずは机の上の<br>ノート（または参考書）を<br><span class="sage">1ページ開くだけ</span>'
+      : '画面を伏せて、<br>枕に頭を乗せて<br><span class="mist">目を閉じるだけ</span>';
+    showBStep('action');
+  }
+
+  /* ---------- timers: study (15/30/60/90) + 5 min break, and sleep clock ---------- */
+  var run = null; // { kind: 'study'|'break'|'sleep', start, dur(min), sns, seen }
+  var wake = null, clockT, tickT, beatT, exitT, armed2 = false;
+  var fx = { sns: 30, result: { mins: 0 } };
+  function saveRun(r) { if (r) lsSet('rc:run', JSON.stringify(r)); else lsDel('rc:run'); }
+  function holdWake() {
+    try { if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function (l) { wake = l; if (l.addEventListener) l.addEventListener('release', function () { wake = null; }); }).catch(function () {}); } catch (e) {}
+  }
+  function freeWake() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && run) holdWake(); });
+  function chime() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; if (A) {
+        var c = new A(), t = c.currentTime;
+        [523, 659, 784].forEach(function (f, i) {
+          var o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t + i * 0.35); g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.35 + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.35 + 0.9);
+          o.connect(g); g.connect(c.destination); o.start(t + i * 0.35); o.stop(t + i * 0.35 + 1);
+        });
+      }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+  }
+  var mmss = function (ms) { var x = Math.max(0, Math.ceil(ms / 1000)); return z2(Math.floor(x / 60)) + ':' + z2(x % 60); };
+  function beat() { clearInterval(beatT); beatT = setInterval(function () { if (run) { run.seen = Date.now(); saveRun(run); } }, 5000); }
+  function hideCalm() { $('#bridge').hidden = true; $('#desk').hidden = true; $('#focus').hidden = true; }
+
+  function showFocus(state) {
+    S.phase = 'focus'; clearInterval(bTimer); hideCalm(); showFront(false);
+    var f = $('#focus'); f.hidden = false;
+    var name = S.profile ? S.profile.name : 'あなた', L = $('#fxLabel'), B = $('#fxBody'), h = '';
+    armed2 = false; clearTimeout(exitT);
+    if (state === 'pick') {
+      L.textContent = '何分やる？';
+      h = '<div class="fxpick">' + [15, 30, 60, 90].map(function (m) { return '<button class="pickbtn tm" data-act="fxStart" data-v="' + m + '"><b>' + m + '</b><span>分</span></button>'; }).join('') + '</div>' +
+        '<p class="fxnote">終わるまでタイマーが計ります。途中でやめても、やった分だけ記録されます。</p><button class="quiet" data-act="fxCancel">やめる</button>';
+    } else if (state === 'run') {
+      L.textContent = name + 'は現在、集中モード中 ✍️' + (run && run.subj ? '（' + run.subj + '）' : '');
+      h = '<div class="clock" id="fxTime">--:--</div><div class="fxbar"><i id="fxBar"></i></div><p class="fxnote" id="fxSub"></p><button class="fxquit" id="fxStop" data-act="fxStop">途中でやめる</button>';
+    } else if (state === 'done') {
+      var m = fx.result.mins; L.textContent = 'おつかれさま';
+      h = m > 0
+        ? '<div class="fxbig">' + fmtMin(m) + '</div><p class="fxnote">勉強した時間として記録しました。' + (fx.sns ? '<br>（今夜のSNSは ' + fmtMin(fx.sns) + '）' : '') + '</p><button class="done" data-act="fxBreak">5分休憩する</button><button class="fxquit" data-act="fxAgain">休憩せずにもう1セット</button><button class="fxquit" data-act="fxEnd">今日はここまで</button>'
+        : '<p class="fxnote">1分未満だったので、記録されませんでした。</p><button class="done" data-act="fxAgain">もう一度はじめる</button><button class="fxquit" data-act="fxEnd">今日はここまで</button>';
+    } else if (state === 'break') {
+      L.textContent = '休憩中 ☕';
+      h = '<div class="clock" id="fxTime">05:00</div><div class="fxbar"><i id="fxBar"></i></div><p class="fxnote">画面から目をはなして、遠くを見て、水を飲もう。<br>休憩は勉強時間に入りません。</p><button class="fxquit" data-act="fxBreakEnd">休憩を終える</button>';
+    } else {
+      L.textContent = '休憩おわり';
+      h = '<p class="fxnote" style="font-size:20px">もう1セットいく？</p><button class="done" data-act="fxAgain">もう1セット</button><button class="fxquit" data-act="fxEnd">今日はここまで</button>';
+    }
+    B.innerHTML = h;
+  }
+  function tick() {
+    if (!run || run.kind === 'sleep') return;
+    var total = run.dur * 60000, left = run.start + total - Date.now();
+    var t = $('#fxTime'); if (t) t.textContent = mmss(left);
+    var b = $('#fxBar'); if (b) b.style.width = Math.min(100, (1 - left / total) * 100) + '%';
+    var sub = $('#fxSub'); if (sub && run.kind === 'study') sub.textContent = run.dur + '分セット ／ あと ' + Math.ceil(left / 60000) + ' 分';
+    if (left <= 0) finishRun();
+  }
+  function startTick() { clearInterval(tickT); tickT = setInterval(tick, 250); beat(); tick(); }
+  function recordStudy(mins, sns, subj) {
+    fx.sns = sns; fx.result = { mins: mins };
+    if (mins > 0) { recordRecovery('study', mins, subj); pushSelf(); paintStories(); }
+  }
+  function finishRun() {
+    var r = run; clearInterval(tickT); clearInterval(beatT); run = null; saveRun(null); freeWake(); chime();
+    if (r.kind === 'study') { recordStudy(r.dur, r.sns, r.subj); showFocus('done'); } else showFocus('breakdone');
+  }
+  function endFocus() {
+    clearInterval(tickT); clearInterval(beatT); run = null; saveRun(null); freeWake();
+    $('#focus').hidden = true; S.phase = 'home'; showFront(true);
+    setStatus('idle'); paintReport();
+  }
+
+  /* sleep: the desk clock measures how long the tablet was put down */
+  var tickClock = function () { var n = new Date(); $('#clock').innerHTML = z2(n.getHours()) + '<span>:</span>' + z2(n.getMinutes()); };
+  function startDeskUI() {
+    S.phase = 'desk'; clearInterval(bTimer); hideCalm(); showFront(false);
+    var d = $('#desk'); d.classList.add('sleep'); d.hidden = false;
+    $('#deskLabel').textContent = (S.profile ? S.profile.name : 'あなた') + 'は現在、おやすみモード中 💤';
+    $('#deskNote').textContent = '就寝時間を計っています。起きたら終了ボタンで記録されます。';
+    $('#deskExit').textContent = '終了して記録する';
+    tickClock(); clearInterval(clockT); clockT = setInterval(tickClock, 1000); holdWake(); beat();
+  }
+  function startSleep() { run = { kind: 'sleep', start: Date.now(), dur: 0, seen: Date.now() }; saveRun(run); setStatus('sleep'); startDeskUI(); }
+  function endSleep() {
+    var mins = run ? Math.min(720, Math.floor((Date.now() - run.start) / 60000)) : 0;
+    clearInterval(clockT); clearInterval(beatT); clearTimeout(exitT); run = null; saveRun(null); freeWake();
+    $('#desk').hidden = true; S.phase = 'home'; showFront(true);
+    if (mins >= 1) { recordRecovery('sleep', mins); toast('おやすみ ' + fmtMin(mins) + ' を記録しました'); } else toast('1分未満だったので記録されませんでした');
+    setStatus('idle'); paintReport();
+  }
+
+  function resumeRun(r) {
+    var now = Date.now(), stale = now - (r.seen || r.start) > 120000;
+    if (r.kind === 'study') {
+      var end = r.start + r.dur * 60000; fx.sns = r.sns || 0;
+      if (stale || now >= end) {
+        var upto = stale ? Math.min(r.seen || r.start, end) : end;
+        saveRun(null); recordStudy(Math.max(0, Math.min(r.dur, Math.floor((upto - r.start) / 60000))), fx.sns, r.subj); showFocus('done');
+      } else { run = r; run.seen = now; saveRun(run); holdWake(); showFocus('run'); startTick(); }
+    } else if (r.kind === 'break') {
+      if (stale || now >= r.start + r.dur * 60000) { saveRun(null); showFocus('breakdone'); }
+      else { run = r; holdWake(); showFocus('break'); startTick(); }
+    } else if (r.kind === 'sleep') {
+      if (stale) {
+        var m = Math.min(720, Math.floor(((r.seen || r.start) - r.start) / 60000)); saveRun(null);
+        if (m >= 1) { recordRecovery('sleep', m); toast('おやすみ ' + fmtMin(m) + ' を記録しました'); }
+      } else { run = r; run.seen = now; startDeskUI(); }
+    }
+  }
+
+  /* ---------- actions ---------- */
+  var armed = false;
+  var actions = {
+    warm: function () { warmLv = (warmLv + 1) % 4; lsSet('rc:warm2', String(warmLv)); paintWarm(); },
+    tab: function (el) {
+      S.tab = el.dataset.v;
+      $('#viewHome').hidden = S.tab !== 'home'; $('#viewReport').hidden = S.tab !== 'report';
+      $('#tabHome').classList.toggle('on', S.tab === 'home'); $('#tabReport').classList.toggle('on', S.tab === 'report');
+      if (S.tab === 'report') paintReport();
+    },
+    goAlliance: function () { actions.tab({ dataset: { v: 'home' } }); var a = $('#alliance'); if (a && a.scrollIntoView) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    quick: function (el) { S.minutes = +el.dataset.v; paintInvoice(); },
+    accept: function () {
+      var l = $('#stampLayer'), b = l.firstElementChild;
+      if (!l.hidden) return;
+      recordSns(S.minutes);
+      l.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+      setTimeout(function () { l.hidden = true; startBridge(); }, 1700);
+    },
+    join: function () {
+      var name = ($('#nameIn').value || '').trim().slice(0, 8), code = $('#codeIn').value || '';
+      S.draft = { name: name, code: code };
+      if (!name) { S.err = 'ニックネームを入力してね'; return paintAlliance(); }
+      if (!/^\d{4}$/.test(code)) { S.err = '合言葉は4桁の数字だよ'; return paintAlliance(); }
+      S.err = ''; S.writeErr = null;
+      S.profile = { id: (S.profile && S.profile.id) || 'u' + Math.random().toString(36).slice(2, 8), name: name };
+      S.joined = code; S.members = [];
+      savePersonal(); paintStories(); paintAlliance(); startRoom();
+    },
+    leave: function () {
+      var code = S.joined, id = S.profile && S.profile.id;
+      stopRoom(); S.joined = null; S.members = []; S.myStatus = 'idle'; S.draft = { name: '', code: '' };
+      if (code && id) safe(function () { return shared().delMember(code, id); });
+      savePersonal(); paintStories(); paintAlliance();
+    },
+    status: function (el) { setStatus(el.dataset.v); },
+    stamp: function (el) {
+      var m = S.members.filter(function (x) { return x.id === el.dataset.to; })[0]; if (!m || !S.profile) return;
+      var stamp = STAMPS[+el.dataset.i];
+      toast(m.name + 'に「' + stamp + '」を送ったよ');
+      var ts = Date.now(), rec = { to: m.id, from: S.profile.id, fromName: S.profile.name, stamp: stamp, ts: ts };
+      liveStamp(m.id, +el.dataset.i, ts);
+      safe(function () { return shared().putStamp(S.joined, m.id, rec); });
+      if (m.demo) setTimeout(function () { if (S.phase === 'home') toast(m.name + '：ナイス切り替え👍'); }, 2600);
+    },
+    demo: function () {
+      if (!DB && !ROOM) { addCodeDemo(); return; }
+      if (!S.joined) return;
+      var now = Date.now();
+      DEMOS.forEach(function (d) {
+        var rec = { id: d.id, name: d.name, status: d.status, note: STATUS[d.status].note, ts: now, demo: true, day: todayKey(), tStudy: d.tStudy, wStudy: d.wStudy, streak: d.streak };
+        safe(function () { return shared().putMember(S.joined, rec); });
+      });
+    },
+    bridgeClose: closeBridge,
+    pick: function (el) { pick(el.dataset.v); },
+    bridgeBack: function () { showBStep('choose'); },
+    bridgeDone: function () {
+      if ((S.mode || 'study') === 'sleep') startSleep();
+      else { fx.sns = S.minutes; showFocus('pick'); }
+    },
+    fxQuick: function (el) {
+      var min = +el.dataset.v;
+      run = { kind: 'study', start: Date.now(), dur: min, sns: 0, subj: S.subject, seen: Date.now() }; saveRun(run); fx.sns = 0;
+      setStatus('study'); holdWake(); showFocus('run'); startTick();
+    },
+    quickSleep: function () { startSleep(); },
+    subj: function (el) { S.subject = el.dataset.v; lsSet('rc:subj', S.subject); paintQuick(); },
+    goal: function (el) { S.goal = Math.max(30, Math.min(720, S.goal + (+el.dataset.v))); lsSet('rc:goal', String(S.goal)); paintQuick(); },
+    codeStart: function () {
+      var n = (($('#nameIn') || {}).value || '').trim().slice(0, 8); S.draft.name = n;
+      if (!n) { S.err = 'ニックネームを入力してね'; return paintAlliance(); }
+      S.err = ''; S.profile = { id: (S.profile && S.profile.id) || 'u' + Math.random().toString(36).slice(2, 8), name: n };
+      savePersonal(); S.members = codeMembers(); paintStories(); paintAlliance(); takePending();
+    },
+    copyCode: function () {
+      var t = $('#myCode'); if (!t) return;
+      var fallback = function () { t.focus(); t.select(); toast('選択したので、コピーしてね'); };
+      try { navigator.clipboard.writeText(t.value).then(function () { toast('コードをコピーしたよ'); }).catch(fallback); } catch (e) { fallback(); }
+    },
+    codeAdd: function () {
+      var f = parseCode(($('#friendCode') || {}).value);
+      if (!f) { toast('コードか招待リンクが正しくないみたい'); return; }
+      applyFriend(f);
+    },
+    inviteShare: function () {
+      var url = inviteLink(), text = S.profile.name + 'の勉強記録を見て、一緒にがんばろう！';
+      if (navigator.share) { navigator.share({ title: 'Reclaim', text: text, url: url }).catch(function () {}); }
+      else actions.inviteCopy();
+    },
+    inviteQr: function () {
+      var w = document.createElement('div'); w.className = 'sharewrap'; w.id = 'shareLayer';
+      var c = document.createElement('canvas'); c.className = 'qrc';
+      if (!QR.draw(c, inviteLink(), 640)) { toast('QRをつくれませんでした'); return; }
+      w.innerHTML = '<p class="note" style="color:#fff;font-size:16px;margin:0">友達のカメラでこのQRを読み取ってね</p>';
+      w.appendChild(c);
+      var n = document.createElement('p'); n.className = 'note'; n.style.cssText = 'color:#cfd5df;margin:0;max-width:340px;text-align:center'; n.textContent = 'ひらいたページに自動で追加されます。GitHub Pagesなどの公開URLで開いているときに使えます。';
+      w.appendChild(n);
+      var b = document.createElement('button'); b.className = 'quiet'; b.dataset.act = 'shareClose'; b.textContent = '閉じる'; w.appendChild(b);
+      document.body.appendChild(w);
+    },
+    inviteCopy: function () {
+      var url = inviteLink();
+      var fail = function () { var t = $('#myCode'); toast('コピーできませんでした。「コードや招待リンクを貼って追加する」から、コードを送ってね'); };
+      try { navigator.clipboard.writeText(url).then(function () { toast('招待リンクをコピーしたよ。LINEなどに貼って送ろう'); }).catch(fail); } catch (e) { fail(); }
+    },
+    codeDel: function (el) {
+      S.cf = (S.cf || []).filter(function (x) { return x.id !== el.dataset.id; });
+      lsSet('rc:cf', JSON.stringify(S.cf)); S.members = codeMembers(); paintStories(); paintAlliance();
+    },
+    shareCard: function () {
+      var url; try { url = makeCard(); } catch (e) { toast('画像をつくれませんでした'); return; }
+      var w = document.createElement('div'); w.className = 'sharewrap'; w.id = 'shareLayer';
+      w.innerHTML = '<img alt="今週のレシート" src="' + url + '"><p class="note" style="color:#cfd5df;margin:0">長押し（右クリック）で保存・シェアできます</p><a class="btn grad sm" href="' + url + '" download="reclaim-week.png">画像をダウンロード</a><button class="quiet" data-act="shareClose">閉じる</button>';
+      document.body.appendChild(w);
+    },
+    shareClose: function () { var w = $('#shareLayer'); if (w) w.remove(); },
+    fxCancel: function () { endFocus(); },
+    fxStart: function (el) {
+      var min = +el.dataset.v;
+      run = { kind: 'study', start: Date.now(), dur: min, sns: S.minutes, subj: S.subject, seen: Date.now() }; saveRun(run);
+      setStatus('study'); holdWake(); showFocus('run'); startTick();
+    },
+    fxStop: function () {
+      if (!run) return;
+      var el = $('#fxStop'), mins = Math.min(run.dur, Math.floor((Date.now() - run.start) / 60000));
+      if (!armed2) {
+        armed2 = true; el.textContent = 'もう一度タップで終了（' + mins + '分を記録）';
+        clearTimeout(exitT); exitT = setTimeout(function () { armed2 = false; var e = $('#fxStop'); if (e) e.textContent = '途中でやめる'; }, 3500);
+        return;
+      }
+      armed2 = false; clearInterval(tickT); clearInterval(beatT);
+      var sns = run.sns, subj = run.subj; run = null; saveRun(null); freeWake();
+      recordStudy(mins, sns, subj); showFocus('done');
+    },
+    fxBreak: function () {
+      run = { kind: 'break', start: Date.now(), dur: 5, seen: Date.now() }; saveRun(run); holdWake(); showFocus('break'); startTick();
+    },
+    fxBreakEnd: function () { clearInterval(tickT); clearInterval(beatT); run = null; saveRun(null); freeWake(); showFocus('breakdone'); },
+    fxAgain: function () { showFocus('pick'); },
+    fxEnd: function () { endFocus(); },
+    deskExit: function () {
+      if (!armed) {
+        armed = true; $('#deskExit').textContent = 'もう一度タップで終了して記録';
+        clearTimeout(exitT); exitT = setTimeout(function () { armed = false; $('#deskExit').textContent = '終了して記録する'; }, 3500);
+        return;
+      }
+      armed = false; endSleep();
+    }
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (el && actions[el.dataset.act]) actions[el.dataset.act](el);
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 'minSlider') { S.minutes = +t.value; paintInvoice(); }
+    else if (t.id === 'codeIn') { t.value = t.value.replace(/\D/g, '').slice(0, 4); S.draft.code = t.value; }
+    else if (t.id === 'nameIn') { S.draft.name = t.value; }
+  });
+
+  /* demo friends move around and cheer you on */
+  setInterval(function () {
+    if (!S.joined || !S.profile) return;
+    var demos = S.members.filter(function (m) { return m.demo; });
+    if (!demos.length) return;
+    var d = demos[Math.floor(Math.random() * demos.length)];
+    var st = ['study', 'sleep', 'study', 'idle'][Math.floor(Math.random() * 4)];
+    var rec = Object.assign({}, d, { status: st, note: STATUS[st].note, ts: Date.now(), day: todayKey() });
+    if (st === 'study') { rec.tStudy = (d.day === todayKey() ? (d.tStudy || 0) : 0) + 15; rec.wStudy = (d.wStudy || 0) + 15; }
+    var code = S.joined, me = S.profile.id;
+    safe(function () { return shared().putMember(code, rec); });
+    if (Math.random() < 0.6) {
+      var s = { to: me, from: d.id, fromName: d.name, stamp: STAMPS[Math.floor(Math.random() * 3)], ts: Date.now() };
+      safe(function () { return shared().putStamp(code, me, s); });
+    }
+  }, 22000);
+
+  /* ---------- boot ---------- */
+  S.subject = SUBJ.indexOf(lsGet('rc:subj')) >= 0 ? lsGet('rc:subj') : '英語';
+  S.goal = (function () { var v = parseInt(lsGet('rc:goal'), 10); return v >= 30 && v <= 720 ? v : 180; })();
+  S.cf = jget('rc:cf') || [];
+  try { S.pending = parseCode(location.hash); } catch (e) { S.pending = null; }
+  window.addEventListener('hashchange', function () {
+    var f = null; try { f = parseCode(location.hash); } catch (e) {}
+    if (!f) return; S.pending = f;
+    if (S.profile && !DB && !ROOM) takePending(); else paintAlliance();
+  });
+  paintHeader(); buildInvoice(); paintStories(); paintAlliance(); paintReport();
+  initCaps().then(loadPersonal).then(function (d) {
+    if (d.profile) S.profile = d.profile;
+    if (d.log && d.log.days) S.log = d.log;
+    if (!DB && !ROOM && S.profile) S.members = codeMembers();
+    paintQuick(); paintStories(); paintAlliance(); paintReport();
+    if (!DB && !ROOM) takePending();
+    if (d.profile && d.room && (DB || ROOM)) { S.joined = d.room; paintAlliance(); startRoom(); }
+    var r = jget('rc:run'); if (r && r.kind) resumeRun(r);
+  });
+})();
+</script>
+
+</body></html>
